@@ -22,6 +22,19 @@ describe('routing a scanned code', () => {
     expect(routeScannedText('opengym://start')).toEqual({ kind: 'tag', url: 'opengym://start' })
   })
 
+  it('sends Life Fitness QR links to the machine handler', () => {
+    expect(routeScannedText('https://lfconnect.com/q?t=s&m=HSSP')).toEqual({
+      kind: 'machine',
+      code: 'hssp',
+      url: 'https://lfconnect.com/q?t=s&m=hssp',
+    })
+    expect(routeScannedText('lfconnect.com/q?t=s&m=ishaa')).toEqual({
+      kind: 'machine',
+      code: 'ishaa',
+      url: 'https://lfconnect.com/q?t=s&m=ishaa',
+    })
+  })
+
   it('shows anything else back as it was read', () => {
     expect(routeScannedText('4006381333931')).toEqual({ kind: 'unknown', text: '4006381333931' })
     expect(routeScannedText('https://example.com/routines/a/')).toEqual({ kind: 'unknown', text: 'https://example.com/routines/a/' })

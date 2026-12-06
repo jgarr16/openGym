@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- GENERATED FILE - do not edit by hand.
-     Built by scripts/build-api-docs.mjs from api/openapi.yaml (openGym API v1.4.5).
+     Built by scripts/build-api-docs.mjs from api/openapi.yaml (openGym API v1.4.6).
      Regenerate with: node scripts/build-api-docs.mjs -->
 <html lang="en">
 <head>
@@ -332,8 +332,8 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
-    <span>openGym v1.4.5</span>
-    <span>177 endpoints</span>
+    <span>openGym v1.4.6</span>
+    <span>178 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
@@ -407,6 +407,38 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow rrow">
     <span class="r-code s5">503</span>
     <span class="p-desc">The data directory could not be written — a full disk, or a mount that came back read-only. Nothing that stores anything will work until it is fixed; the reason is in the container log.</span>
+  </div>
+    </div>
+  </div>
+</details>
+
+<details class="ep" id="op-getMachineVideo">
+  <summary>
+    <span class="m get">GET</span>
+    <span class="ep-path"><code>/api/machine-video</code><span class="ep-chip public">public</span></span>
+    <span class="ep-chev" aria-hidden="true"></span>
+    <span class="ep-sum">Resolve a Life Fitness machine QR redirect</span>
+  </summary>
+  <div class="ep-body">
+<p>Follows the public <code>https://lfconnect.com/q?t=s&amp;m=&lt;code&gt;</code> redirect chain on the server (avoiding browser CORS limits) and returns the destination YouTube URL when found.</p>
+    <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
+<p class="ep-h">Query parameters</p><div class="ptab">
+  <div class="prow">
+    <span class="p-name">code<em class="p-req" title="required">required</em></span>
+    <span class="p-type">string</span>
+    <span class="p-desc">2-16 alphanumeric Life Fitness machine code (e.g. <code>hssp</code>, <code>ishaa</code>).</span>
+  </div>
+</div>
+
+    <p class="ep-h">Responses</p>
+    <div class="ptab">
+  <div class="prow rrow">
+    <span class="r-code s2">200</span>
+    <span class="p-desc">Canonical QR URL and resolved YouTube link (or null when offline/unresolved).<span class="r-sig">{ code: string, qrUrl: string, videoUrl: string | null }</span></span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">400</span>
+    <span class="p-desc">Missing or malformed machine code.</span>
   </div>
     </div>
   </div>

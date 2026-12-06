@@ -7,18 +7,21 @@
 import { routinePayloadFromUrl } from './routine-link.js'
 import { libraryLinkFromUrl } from './library-link.js'
 import { parseTagUrl } from './nfc-tags.js'
+import { extractMachineCode, lfconnectQrUrl } from './machine-codes.ts'
 
 // A QR is often printed without the scheme ("opengym.ch/r#..."): read those as https.
 const withScheme = s => (/^(www\.)?opengym\.ch\//i.test(s) ? 'https://' + s : s)
 
-export function routeScannedText(raw, { indexAddress = null } = {}) {
+export function routeScannedText(raw, { indexAddress: at = null } = {}) {
   const text = typeof raw === 'string' ? raw.trim() : ''
   if (!text) return { kind: 'unknown', text: '' }
+  const machineCode = extractMachineCode(text, { allowBare: false })
+  if (machineCode) return { kind: 'machine', code: machineCode, url: lfconnectQrUrl(machineCode) }
   const url = withScheme(text)
   const payload = routinePayloadFromUrl(url)
   if (payload) return { kind: 'routine-link', payload }
   if (parseTagUrl(url)) return { kind: 'tag', url }
-  const link = libraryLinkFromUrl(url, indexAddress)
+  const link = libraryLinkFromUrl(url, at)
   if (link) return { kind: 'library', link }
   return { kind: 'unknown', text }
 }

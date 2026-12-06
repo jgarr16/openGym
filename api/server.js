@@ -58,6 +58,7 @@ import { createShareLog } from './share-log.js';
 import { createToken, findToken, touchToken, listTokens, revokeTokens, scopedState, mergeScoped, readCategories, ScopeError, TOKEN_CATEGORIES, TOKEN_DAYS, DEFAULT_DAYS, TOKEN_PREFIX } from './tokens.js';
 import * as oauth from './oauth.js';
 import { createBudgets, createCodeGuard } from './budgets.js';
+import { isValidCode as isValidMachineCode, resolveLfconnectVideo } from './machine-video.js';
 import { libraryConfig, publicLibraryConfig } from './library/config.js';
 import { createLibraryStore } from './library/store.js';
 import { libraryRoutes } from './library/routes.js';
@@ -2572,6 +2573,13 @@ const routes = {
   'GET /api/health': async (req, res) => {
     if (!dataWritable()) return json(res, 503, { ok: false, writable: false });
     json(res, 200, { ok: true, users: db.users.length, writable: true });
+  },
+
+  'GET /api/machine-video': async (req, res) => {
+    const code = new URL(req.url, 'http://x').searchParams.get('code') || '';
+    if (!isValidMachineCode(code)) return json(res, 400, { error: 'invalid machine code' });
+    const out = await resolveLfconnectVideo(code);
+    json(res, 200, out);
   },
 
   // Public config the login screen needs before anyone is signed in. `coach` is absent unless

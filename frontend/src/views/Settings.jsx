@@ -14,7 +14,8 @@ import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
 import { activeGym, gymLabel, switchGym } from '../lib/gym-inventory.js'
 import { startTour, TUTORIALS, TUTORIAL_COPY, tutorialDone } from '../lib/tour.js'
-import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, fmtPlate } from '../lib/format.js'
+import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, fmtPlate, uid } from '../lib/format.js'
+import { buildHammerStrengthProfile } from '../lib/machine-codes.ts'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
 import { BAR_TYPES, ownBarDefault } from '../lib/bar.js'
 import { dumbbellsOf, ownsNoDumbbells } from '../lib/dumbbells.js'
@@ -2085,6 +2086,19 @@ function EquipmentCard({ S, update }) {
       </Row>
     ))}
     <Row icon="plus" iconTint="var(--acc)" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
+    {!profiles.some(p => /hammer strength|life fitness/i.test(String(p?.name || ''))) && (
+      <Row icon="machine" iconTint="var(--orange)" title={t('Add Life Fitness / Hammer Strength gym')}
+        subtitle={t('Pre-selects Hammer Strength & cable machines for QR scanning')} accessory="chevron"
+        onClick={() => {
+          const p = buildHammerStrengthProfile(uid())
+          update(s => {
+            s.equipProfiles = [...(s.equipProfiles || []), p]
+            switchGym(s, p.id)
+            s.equipFilterOn = true
+          })
+          toast(t('Using {0} equipment', p.name))
+        }} />
+    )}
   </Section>
   {!profiles.length && <p className="sect-f">{t('Train in more than one place? Add a profile for each gym and each keeps its own plates, dumbbells and bars.')}</p>}
   </>

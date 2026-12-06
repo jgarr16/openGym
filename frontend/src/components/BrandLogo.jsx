@@ -1,30 +1,42 @@
-// The openGym logo, as in assets/logo: the mark (five plain rectangles on a 352×174 grid, square
-// corners, brand green) and the lockup (mark, then "open" plus "Gym" in brand green). Brand colours,
-// not the accent: the accent is the user's, the logo is not. Never mirrored in RTL.
+// 하나 둘 (hanadul) brand mark and lockup, using the hanadul shield/flex app icon.
 
-const RECTS = [[80, 242, 352, 28], [80, 199, 36, 114], [131, 169, 47, 174], [334, 169, 47, 174], [396, 199, 36, 114]]
-
-/** The mark alone, `height` px high (width follows, 352:174). `color` only for a one-colour use. */
-export function BrandMark({ height = 24, color = '#a3e635', className, style }) {
+/** The hanadul icon mark alone, `height` px square. */
+export function BrandMark({ height = 24, className, style }) {
   return (
-    <svg className={className} viewBox="80 169 352 174" width={height * 352 / 174} height={height}
-      fill={color} aria-hidden="true" focusable="false" style={{ flex: 'none', ...style }}>
-      {RECTS.map(([x, y, w, h]) => <rect key={x + '-' + y} x={x} y={y} width={w} height={h} />)}
-    </svg>
+    <img
+      src="icon-180.png"
+      alt="하나 둘"
+      width={height}
+      height={height}
+      className={className}
+      draggable={false}
+      style={{
+        flex: 'none',
+        borderRadius: '22%',
+        objectFit: 'cover',
+        display: 'inline-block',
+        ...style,
+      }}
+    />
   )
 }
 
 /**
- * The lockup at `size` px type: mark 1.07× the type high, a gap of 0.2×, the mark's middle at
- * 0.36× above the baseline (opengym-logo-dark.svg). "open" follows the theme (index.css .brand-lockup).
+ * The 하나 둘 · hanadul lockup at `size` px type: square logo mark followed by "하나 둘"
+ * and "hanadul" in the logo's warm orange.
  */
 export default function BrandLogo({ size = 34, as: Tag = 'span', className = '', style }) {
   return (
     <Tag className={('brand-lockup ' + className).trim()} dir="ltr" style={{ fontSize: size, ...style }}>
-      <svg className="brand-lockup-mark" viewBox="80 169 352 174" aria-hidden="true" focusable="false">
-        {RECTS.map(([x, y, w, h]) => <rect key={x + '-' + y} x={x} y={y} width={w} height={h} />)}
-      </svg>
-      <span className="brand-lockup-open">open</span><span className="brand-lockup-gym">Gym</span>
+      <img
+        src="icon-180.png"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="brand-lockup-mark"
+      />
+      <span className="brand-lockup-open">하나 둘</span>{' '}
+      <span className="brand-lockup-gym">hanadul</span>
     </Tag>
   )
 }

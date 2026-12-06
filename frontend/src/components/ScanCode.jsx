@@ -21,7 +21,8 @@ async function indexAddress() {
 /** Sends what a scan read to its handler. Resolves the route it took (tests read it). */
 export async function handleScannedText(text, { indexAddress: at } = {}) {
   const route = routeScannedText(text, { indexAddress: at === undefined ? await indexAddress() : at })
-  if (route.kind === 'routine-link') await openRoutinePayload(route.payload)
+  if (route.kind === 'machine') (await import('./MachineScan.jsx')).openMachineScanResult(route.code)
+  else if (route.kind === 'routine-link') await openRoutinePayload(route.payload)
   else if (route.kind === 'library') await openLibraryLink(route.link)
   else if (route.kind === 'tag') handleTagLink(route.url)
   else ui().toast(t('That’s not an openGym code: {0}', shownText(route.text) || '?'))

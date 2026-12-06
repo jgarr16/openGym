@@ -1,7 +1,7 @@
 {
-  "name": "openGym",
-  "short_name": "openGym",
-  "description": "Personal gym & body weight tracker",
+  "name": "하나 둘 (hanadul)",
+  "short_name": "하나 둘",
+  "description": "Personal gym & Life Fitness / Hammer Strength tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

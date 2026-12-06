@@ -266,6 +266,44 @@ paths:
                   writable: { type: boolean, const: false }
               example: { ok: false, writable: false }
 
+  /api/machine-video:
+    get:
+      tags: [meta]
+      operationId: getMachineVideo
+      summary: Resolve a Life Fitness machine QR redirect
+      description: |
+        Follows the public `https://lfconnect.com/q?t=s&m=<code>` redirect chain on the
+        server (avoiding browser CORS limits) and returns the destination YouTube URL
+        when found.
+      security: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          description: 2-16 alphanumeric Life Fitness machine code (e.g. `hssp`, `ishaa`).
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9]{2,16}$'
+      responses:
+        '200':
+          description: Canonical QR URL and resolved YouTube link (or null when offline/unresolved).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string }
+                  qrUrl: { type: string }
+                  videoUrl: { type: [string, 'null'] }
+        '400':
+          description: Missing or malformed machine code.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string }
+
   /api/config:
     get:
       tags: [meta]

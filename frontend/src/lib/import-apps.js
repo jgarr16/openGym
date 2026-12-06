@@ -18,6 +18,7 @@ import { uid } from './format.js'
 import { LIFTOSAUR_EXERCISES } from './liftosaur-exercises.js'
 import { NOTE_MAX } from './history.js'
 import { pickFor, nameKey } from './import-choices.js'
+import { isHanadulJson, extractHanadulWorkoutRows, extractHanadulTemplates } from './import-hanadul.ts'
 
 const LB_TO_KG = 0.45359237
 const p2 = n => String(n).padStart(2, '0')
@@ -630,9 +631,32 @@ export function parseImportFile(text, opts = {}) {
   return parseImport(s, opts)
 }
 
+function parseHanadulJson(o, opts) {
+  const { rows, skipped } = extractHanadulWorkoutRows(o, EXIDX, localStamp)
+  const tpls = extractHanadulTemplates(o, EXIDX)
+  if (!rows.length && !tpls.length) return { error: 'format', app: 'hanadul' }
+  const matchNames = new Map()
+  for (const t of tpls) for (const ex of t.exercises) if (ex.matchName) matchNames.set(ex.name, ex.matchName)
+  const R = routineResolver('hanadul', opts?.customEx, name => matchNames.get(name) || '', opts?.matches)
+  const routines = tpls.map(t => ({
+    importKey: t.importKey,
+    name: t.name,
+    emoji: 'figureStrength',
+    ex: t.exercises.map(ex => {
+      const id = R.resolve(ex.name)
+      return id ? { id, sets: ex.sets, reps: ex.reps, mode: 'reps' } : null
+    }).filter(Boolean),
+  })).filter(r => r.ex.length)
+  const resRoutines = R.finish('hanadul', routines)
+  if (!rows.length) return routinesOnly(resRoutines)
+  const parsed = workouts(rows, 'hanadul', opts, skipped)
+  return resRoutines.routines.length ? { ...parsed, routines: resRoutines } : parsed
+}
+
 function parseJson(s, opts) {
   let o
   try { o = JSON.parse(s) } catch { return { error: 'unrecognised' } }
+  if (isHanadulJson(o)) return parseHanadulJson(o, opts)
   if (isLiftosaurJson(o)) return parseLiftosaurJson(o, opts)
   if (Array.isArray(o)) {
     if (!o.length) return { error: 'empty' }

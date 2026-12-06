@@ -119,5 +119,11 @@ export interface State {
   recap?: boolean
   /** The recap its × put away, by its key ('w:YYYY-MM-DD' or 'm:YYYY-MM'). */
   recapSeen?: string | null
+  /** Life Fitness / Hammer Strength machine code mappings (`{ [code]: { exIds, _ts } }`). */
+  machineCodes?: Record<string, { exIds: string[]; _ts?: number }>
+  /** Remembered exercise per shared machine code (`{ [code]: { exId, _ts } }`). */
+  machinePrefs?: Record<string, { exId: string | null; _ts?: number }>
+  /** External form video links per exercise (`{ [exId]: { links: [{ url, label? }], _ts } }`). */
+  exVideos?: Record<string, { links: Array<{ url: string; label?: string }>; _ts?: number }>
   [key: string]: unknown
 }

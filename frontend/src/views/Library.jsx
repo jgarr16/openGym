@@ -4,6 +4,7 @@ import { useUI } from '../store/useUI.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { searchWithBrands } from '../lib/brand-search.js'
+import { codesForExercise } from '../lib/machine-codes.ts'
 import { EXDB, BODYPARTS, allExercises, byCategories, byEquipment, togglePick, warmSearch, similarExercises } from '../lib/exercises.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
@@ -45,8 +46,16 @@ export default function Library() {
   const ownCount = (S.customEx || []).filter(c => c && c.id).length
   // The search words of every exercise, built while the phone is idle before the first letter.
   useEffect(() => { warmSearch(allExercises(useStore.getState().S)) }, [])
-  // By name, and by the machine brand you gave it at a gym (#1082, lib/brand-search.js).
-  const inPart = searchWithBrands(allExercises(S).filter(e => !bp || e.bp === bp), S, q)
+  // By name, machine code (`hssp`, `ishaa`), and by the machine brand you gave it at a gym (#1082).
+  const partPool = allExercises(S).filter(e => !bp || e.bp === bp)
+  const needle = q.trim().toLowerCase()
+  const codeHits = needle.length >= 2
+    ? partPool.filter(e => codesForExercise(S, e.id).some(c => c === needle || c.startsWith(needle)))
+    : []
+  const searched = searchWithBrands(partPool, S, q)
+  const inPart = codeHits.length
+    ? [...codeHits, ...searched.filter(e => !codeHits.some(h => h.id === e.id))]
+    : searched
   // Kind of exercise (strength, stretching, cardio...), the same fallback as equipment below: a
   // choice the search or body part has narrowed away is ignored for now, never a dead end.
   const { on: catOn, list: base } = byCategories(inPart, cat)
@@ -102,6 +111,7 @@ export default function Library() {
     <div className="hdr lib-hdr"><SeasonDeco spot="header-bats" /><div><h1>{t('Exercises')}</h1></div>
       <div className="row lib-hdr-btns" style={{ gap: 6 }}>
         {community && <Button size="sm" variant="tinted" icon="globe" onClick={() => nav('/community')}>{t('Community')}</Button>}
+        <Button size="sm" variant="tinted" icon="qr" onClick={() => import('../components/MachineScan.jsx').then(m => m.openMachineScannerSheet())}>{t('Scan QR')}</Button>
         <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
         {/* Bodyweight skill chains, easiest to hardest (components/Ladders.jsx). */}
         <Button size="sm" variant="tinted" icon="stairs" onClick={laddersSheet} data-ladders>{t('Ladders')}</Button>
